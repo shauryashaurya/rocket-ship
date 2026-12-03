@@ -9,7 +9,9 @@ title: "Polars 2.2: Beyond the In-Memory DataFrame"
 
 ## Collab
 
-
+1. [Pavan Kumar Busettu](https://github.com/pavankumarbusetty), [LinkedIn](https://www.linkedin.com/in/pavankumar-busetty/)
+2. [Pavithra Ananthakrishnan](https://github.com/Pavi-245), [LinkedIn](https://www.linkedin.com/in/pavithra-ananthakrishnan-552416244/)          
+3. [Sree Bhavya Kanduri](https://github.com/sreebhavya10), [LinkedIn](https://www.linkedin.com/in/kanduri-sree-bhavya-4001a6246)
 
 ## TL;DR
 
@@ -149,7 +151,7 @@ query = pl.scan_parquet("large_claims.parquet").join(
 query.sink_parquet("enriched.parquet")
 ```
 
-**Why it matters:** the feasible local workload envelope expands. A job that previously failed from build-side state may now complete using temporary storage. This is a capacity improvement, not a promise of faster execution. Skew, duplicate-key amplification, temporary disk capacity, join variants and other operators remain important constraints. The implementation details are described in [PR #30679](https://github.com/pola-rs/polars/pull/30679).
+**Why it matters:** the feasible local workload envelope expands. A job that previously failed from build-side state may now complete using temporary storage. This is a capacity improvement, not a promise of faster execution. Skew, duplicate-key amplification, temporary disk capacity, join variants and other operators remain important constraints. The implementation details are described in [Out-of-core joins](https://github.com/pola-rs/polars/pull/30679).
 
 ### 4.2 Dynamic memory grants
 
@@ -157,11 +159,11 @@ Consider a pipeline containing two joins and an aggregation. Independent fixed a
 
 ![Animated memory grant coordination](./images/Polars_MemoryGrants.gif)
 
-This is conceptually similar to coordinating resource reservations in a database engine. It is not an operating-system hard limit on the entire Python process. Measure peak resident memory and temporary disk use. See [PR #30524](https://github.com/pola-rs/polars/pull/30524).
+This is conceptually similar to coordinating resource reservations in a database engine. It is not an operating-system hard limit on the entire Python process. Measure peak resident memory and temporary disk use.
 
 ### 4.3 Lazy database ingestion
 
-When a database holds millions of records, pulling the entire table into Python and filtering locally is often wasteful. Hand-written selective SQL already solves this problem; the new `scan_database` interface allows supported lazy expressions to be pushed into source SQL automatically. See [PR #30331](https://github.com/pola-rs/polars/pull/30331) and the [database guide](https://docs.pola.rs/user-guide/io/database/).
+When a database holds millions of records, pulling the entire table into Python and filtering locally is often wasteful. Hand-written selective SQL already solves this problem; the new `scan_database` interface allows supported lazy expressions to be pushed into source SQL automatically. Refer [database guide](https://docs.pola.rs/user-guide/io/database/).
 
 Conceptually:
 
@@ -185,11 +187,11 @@ The release announcement reports 111 performance-related pull requests. These se
 
 | Improvement | Engineering significance | PR |
 |---|---|---|
-| Estimated build-side row counts | Avoid unnecessarily large hash structures | [30681](https://github.com/pola-rs/polars/pull/30681) |
-| Integer membership bitsets | Reject impossible matches cheaply for suitable key ranges | [30662](https://github.com/pola-rs/polars/pull/30662) |
-| Consecutive-group reduction | Reduce repeated updates when adjacent rows share a group | [30813](https://github.com/pola-rs/polars/pull/30813) |
-| Struct-field pruning | Avoid unnecessary nested field processing | [30598](https://github.com/pola-rs/polars/pull/30598) |
-| Preserved Parquet string dictionaries | Avoid unnecessary expansion of repeated strings | [30522](https://github.com/pola-rs/polars/pull/30522) |
+| Estimated build-side row counts | Avoid unnecessarily large hash structures |
+| Integer membership bitsets | Reject impossible matches cheaply for suitable key ranges |
+| Consecutive-group reduction | Reduce repeated updates when adjacent rows share a group |
+| Struct-field pruning | Avoid unnecessary nested field processing |
+| Preserved Parquet string dictionaries | Avoid unnecessary expansion of repeated strings |
 
 For example, if build keys are 2, 5, 7 and 9, a compact membership bitmap can represent the set as `0010010101` (positions 0–9). A probe for 4 is known not to match without a full lookup. Outer-join semantics still require preserving the appropriate unmatched records.
 
@@ -209,7 +211,7 @@ print(df.with_columns(
 ))
 ```
 
-Expected IDs: `101`, `202`. This makes rule-driven cleansing possible without a per-row Python callback. The release also expands cross-column access in nested evaluation contexts, which can reduce the need to explode and regroup list data. See [PR #30950](https://github.com/pola-rs/polars/pull/30950) and [PR #30875](https://github.com/pola-rs/polars/pull/30875).
+Expected IDs: `101`, `202`. This makes rule-driven cleansing possible without a per-row Python callback. The release also expands cross-column access in nested evaluation contexts, which can reduce the need to explode and regroup list data.
 
 ### 4.6 SQL and lakehouse integration
 
@@ -221,9 +223,9 @@ ctx.execute("UPDATE claims SET status = 'SETTLED' WHERE id = 1", eager=True)
 print(ctx.execute("SELECT * FROM claims ORDER BY id", eager=True))
 ```
 
-The update changes the registered relation; it should not be interpreted as updating an original Parquet file or providing a general-purpose OLTP server. SQL also expands its analytical functions and view capabilities. [PR #30958](https://github.com/pola-rs/polars/pull/30958) covers registered-table insert and update support.
+The update changes the registered relation; it should not be interpreted as updating an original Parquet file or providing a general-purpose OLTP server. SQL also expands its analytical functions and view capabilities. [INSERT and UPDATE](https://github.com/pola-rs/polars/pull/30958) covers registered-table insert and update support.
 
-Iceberg integration brings more table maintenance and write operations to attached catalogs. Compaction is particularly useful when frequent incremental loads create many small files: rewriting them into fewer larger files can reduce file-open and metadata costs. Verify catalog support and commit semantics before production deployment. [PR #30856](https://github.com/pola-rs/polars/pull/30856) covers compaction; [PR #30721](https://github.com/pola-rs/polars/pull/30721) covers native parallel Parquet writing for Delta tables.
+Iceberg integration brings more table maintenance and write operations to attached catalogs. Compaction is particularly useful when frequent incremental loads create many small files: rewriting them into fewer larger files can reduce file-open and metadata costs. Verify catalog support and commit semantics before production deployment. Refer [compaction](https://github.com/pola-rs/polars/pull/30856) for catalog tables and [native Parquet sink](https://github.com/pola-rs/polars/pull/30721) for Delta tables.
 
 ### 4.7 Upgrade safely
 
@@ -235,7 +237,7 @@ Iceberg integration brings more table maintenance and write operations to attach
 | Unseen dictionary fields can raise | Define complete input schemas and monitor drift |
 | Aggregation and SQL type changes | Revalidate output types and invalid-type behavior |
 
-See the [official upgrade notes](https://pola.rs/posts/polars-2-2/#before-you-upgrade) for the complete details. The version-specific examples above are illustrative and require a 2.2 environment to verify.
+Refer to [upgrade notes](https://pola.rs/posts/polars-2-2/#before-you-upgrade) for the complete details.
 
 ## 5. From Spark to Polars: a production decision
 
