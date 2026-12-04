@@ -239,145 +239,417 @@ Iceberg integration brings more table maintenance and write operations to attach
 
 Refer to [upgrade notes](https://pola.rs/posts/polars-2-2/#before-you-upgrade) for the complete details.
 
-## 5. From Spark to Polars: a production decision
+## 5. Evaluating Spark-to-Polars Migration in Production
 
 ![Migration evaluation workflow](./images/Polars_Migration.png)
 
-A migration is not a syntax translation exercise. It is an engineering decision supported by correctness, resource measurements and operational requirements.
+Migrating an existing Spark pipeline to Polars requires more than translating DataFrame operations. It involves understanding the workload, evaluating resource requirements and validating whether local execution can satisfy the same business and operational requirements.
 
 ### Qualify the workload
 
 | Factor | Favor a local Polars evaluation | Favor retaining Spark |
 |---|---|---|
-| Intermediate state | Fits comfortably or supported spilling is feasible | Large/skewed state with tight latency constraints |
-| Dependencies | Portable DataFrame operations and supported connectors | Required Spark-only integrations |
-| Scheduling | Short, frequent independent jobs | Existing shared cluster with low incremental overhead |
-| Recovery | Whole-job retry meets SLA | Distributed task recovery is required |
-| Streaming | Bounded batch transformations | Continuous event-time processing with checkpoints |
+| Intermediate state | Fits comfortably or supported spilling is feasible | Large or skewed state with tight latency constraints |
+| Dependencies | Portable DataFrame operations and supported connectors | Required Spark-specific integrations |
+| Scheduling | Short, frequent and independent batch jobs | Existing shared cluster with low incremental overhead |
+| Recovery | Whole-job retry meets SLA requirements | Distributed task recovery is essential |
+| Processing pattern | Bounded batch transformations | Continuous event-time processing |
+| Infrastructure | Available local memory and temporary disk capacity | Multiple machines required for workload execution |
 
-A Spark shuffle is a signal to investigate, not an automatic rejection: a local join or group-by can repartition in memory without network exchange. Likewise, compressed Parquet bytes are not a reliable universal predictor of RAM usage. Profile representative data rather than relying on a fixed multiplier.
+A Spark shuffle is a signal to investigate, not an automatic reason to reject a workload. Similarly, compressed Parquet file size is not a reliable predictor of memory requirements. Profile representative data before making an engine selection.
 
-### Validate before and after translation
+### Establish a performance baseline
 
-1. Capture an immutable input snapshot and Spark baseline: elapsed time, shuffle bytes, executor usage, output schema and key statistics.
-2. Confirm compatibility of joins, nulls, timestamps, numeric precision, ordering, connector behavior and downstream consumers.
-3. Implement native lazy expressions; avoid premature `collect()` and unnecessary Python callbacks.
-4. Compare both outputs against the same fixtures and representative data. Validate keys, values, schema and business invariants, not only row counts.
-5. Test constrained-memory execution, disk exhaustion, failure handling, retry behavior and rollback before switching production consumers.
+Before migrating a pipeline, capture its existing execution characteristics. This provides a reference for evaluating the new implementation.
 
-### Operational metrics
+Important measurements include:
+
+1. End-to-end execution time, including startup overhead.
+2. Input and output record counts.
+3. Shuffle read/write volume and spill activity.
+4. Executor memory consumption and peak utilization.
+5. Join cardinality, null distribution and duplicate-key frequency.
+6. Output schema and downstream dependencies.
+
+For recurring workloads, collect measurements across multiple executions rather than relying on a single run.
+
+### Translate transformations using lazy execution
+
+When rewriting a Spark pipeline, prefer native Polars expressions and lazy scans. This allows the optimizer to evaluate the complete query before execution.
+
+```python
+import polars as pl
+
+claims = pl.scan_parquet("claims.parquet")
+
+query = (
+    claims
+    .filter(pl.col("status") == "SETTLED")
+    .select([
+        "claim_id",
+        "customer_id",
+        "amount_cents"
+    ])
+)
+
+print(query.explain(optimized=True))
+```
+
+This approach gives Polars the opportunity to apply predicate and projection pushdown while planning the query.
+
+Avoid unnecessary intermediate materialization using `collect()`. Keep filters, joins and aggregations within the lazy query wherever possible.
+
+### Validate functional equivalence
+
+Performance improvements are irrelevant if the migrated pipeline produces different business results.
+
+For insurance and financial workloads, validation should cover:
+
+- **Schema compatibility:** Column names, data types, nullability and timestamp representations.
+- **Join correctness:** Duplicate keys, unmatched records and join cardinality.
+- **Financial accuracy:** Monetary totals, decimal precision and rounding behavior.
+- **Null handling:** Differences in filtering and aggregation semantics.
+- **Output reconciliation:** Record-level comparisons and business-level aggregates.
+
+Use identical input snapshots for both implementations to ensure that differences are caused by transformation logic rather than changing source data.
+
+### Test operational failure scenarios
+
+A migration should also be evaluated under constrained conditions.
+
+| Scenario | What to validate |
+|---|---|
+| Memory pressure | Whether the query completes within available memory |
+| Temporary disk exhaustion | Whether failures are detected and outputs remain consistent |
+| Interrupted execution | Whether incomplete output files are handled safely |
+| Schema changes | Whether unexpected columns and data types are detected |
+| Concurrent workloads | Whether multiple jobs compete for memory and disk resources |
+| Retry execution | Whether rerunning a failed pipeline produces consistent results |
+
+For production deployment, write outputs to temporary locations and publish completed results only after successful execution and validation.
+
+### Make the final decision using measured results
 
 | Metric | What to track |
 |---|---|
-| Runtime | End-to-end latency including startup, plus p50/p95 over repeated runs |
-| Memory | Peak RSS and headroom under concurrent workloads |
+| Runtime | End-to-end latency, including startup, plus p50/p95 |
+| Memory | Peak RSS and available headroom |
 | Disk | Temporary spill volume and free capacity |
-| Throughput | Input rows processed per elapsed second |
-| Cost | Actual billed compute, storage and orchestration per successful run |
-| Correctness | Schema and key reconciliation, monetary totals, golden-output comparison |
+| Throughput | Input records processed per second |
+| Cost | Compute, storage and orchestration cost per successful run |
+| Correctness | Schema, key reconciliation and business-level totals |
 | Reliability | Failure rate, retry duration and recovery behavior |
 
-Use workload-specific thresholds based on SLAs and infrastructure budgets. These are general engineering criteria, not an organization-specific scoring policy.
+Use workload-specific thresholds based on SLAs and infrastructure budgets. Spark and Polars can also coexist within the same data platform, allowing teams to migrate individual pipelines instead of replacing an entire processing platform.
 
-## 6. A reproducible experiment
+## 6. Building a Reproducible Performance Experiment
 
-A benchmark should establish equivalent results before comparing performance. Install the dependencies in a local environment:
+A useful benchmark should reproduce a representative workload and compare equivalent operations rather than measuring isolated transformations.
+
+In this experiment, we generate a synthetic claims dataset and compare Pandas and Polars using the same Parquet input. Both implementations filter settled claims, aggregate monetary values by region and validate their results before measuring execution time.
+
+### Prepare the environment
+
+Install the required dependencies:
 
 ```bash
 python -m pip install polars==2.2.0 numpy pandas pyarrow
 ```
 
-### Pandas, Polars and optional local Spark benchmark
+Record the Python version, library versions, operating system and hardware specifications. These details are important when reproducing results across environments.
 
-Copy this example into a local `benchmark.py` file. Optional Spark execution requires PySpark and a compatible Java runtime. No separate scripts need to be stored in this repository.
+### Generate a representative dataset
+
+The following script creates a configurable Parquet dataset containing region, settlement status and monetary amounts.
 
 ```python
-import argparse, tempfile, platform, random
-from pathlib import Path
-from statistics import median
-from time import perf_counter
+import polars as pl
 import numpy as np
+
+def generate_data(rows=1_000_000, output="claims.parquet"):
+
+    rng = np.random.default_rng(42)
+
+    df = pl.DataFrame({
+        "claim_id": np.arange(rows),
+        "region": rng.choice(
+            ["APAC", "EMEA", "AMER"],
+            size=rows
+        ),
+        "amount_cents": rng.integers(
+            100, 100000, size=rows
+        ),
+        "status": rng.choice(
+            ["SETTLED", "OPEN", "PENDING"],
+            size=rows
+        )
+    })
+
+    df.write_parquet(output)
+
+    print(f"Generated {rows:,} records")
+    print(f"Saved dataset to {output}")
+
+if __name__ == "__main__":
+    generate_data()
+```
+
+A fixed random seed ensures that repeated experiments generate the same dataset, making comparisons more consistent.
+
+### Implement equivalent transformations
+
+Both implementations perform the same operations: read the dataset, filter settled claims, group records by region and calculate total claim amounts.
+
+**Pandas implementation**
+
+```python
 import pandas as pd
+
+def pandas_pipeline(path):
+
+    df = pd.read_parquet(path)
+
+    result = (
+        df[df["status"] == "SETTLED"]
+        .groupby("region")["amount_cents"]
+        .sum()
+    )
+
+    return result.to_dict()
+```
+
+**Polars implementation**
+
+```python
 import polars as pl
 
-def main():
-    ap=argparse.ArgumentParser(); ap.add_argument('--rows',type=int,default=1000000); ap.add_argument('--runs',type=int,default=5); ap.add_argument('--spark',action='store_true'); a=ap.parse_args()
-    if min(a.rows,a.runs)<1: ap.error('positive rows and runs required')
-    rng=np.random.default_rng(42)
-    with tempfile.TemporaryDirectory() as tmp:
-        path=str(Path(tmp)/'input.parquet')
-        pl.DataFrame({'region':rng.choice(['APAC','EMEA','AMER'],a.rows),'amount_cents':rng.integers(100,100000,a.rows),'settled':rng.choice([True,False],a.rows)}).write_parquet(path)
-        def pandas_job():
-            df=pd.read_parquet(path); return df[df.settled].groupby('region')['amount_cents'].sum().to_dict()
-        def polars_job():
-            return dict(pl.scan_parquet(path).filter(pl.col('settled')).group_by('region').agg(pl.col('amount_cents').sum()).collect().iter_rows())
-        jobs={'pandas':pandas_job,'polars':polars_job}; spark=None
-        try:
-            if a.spark:
-                from pyspark.sql import SparkSession, functions as F
-                t=perf_counter(); spark=SparkSession.builder.master('local[*]').appName('PolarsComparison').getOrCreate(); print('Spark startup seconds:',perf_counter()-t,'version:',spark.version)
-                def spark_job(): return {r['region']:r['amount_cents'] for r in spark.read.parquet(path).filter(F.col('settled')).groupBy('region').agg(F.sum('amount_cents').alias('amount_cents')).collect()}
-                jobs['spark-local']=spark_job
-            expected=pandas_job()
-            for fn in jobs.values(): assert fn()==expected
-            times={k:[] for k in jobs}; order=list(jobs); shuffle=random.Random(42)
-            for _ in range(a.runs):
-                shuffle.shuffle(order)
-                for name in order:
-                    t=perf_counter(); result=jobs[name](); times[name].append(perf_counter()-t); assert result==expected
-            print(platform.platform(), 'rows',a.rows,'Polars',pl.__version__,'Pandas',pd.__version__,'threads',pl.thread_pool_size())
-            for name,v in times.items(): print(name,'median seconds',round(median(v),6),'runs',v)
-        finally:
-            if spark: spark.stop()
-if __name__=='__main__': main()
+def polars_pipeline(path):
+
+    result = (
+        pl.scan_parquet(path)
+        .filter(pl.col("status") == "SETTLED")
+        .group_by("region")
+        .agg(
+            pl.col("amount_cents")
+            .sum()
+            .alias("total_cents")
+        )
+        .collect()
+    )
+
+    return dict(
+        result.select(
+            "region", "total_cents"
+        ).iter_rows()
+    )
 ```
 
-```bash
-python benchmark.py --rows 1000000 --runs 5
-# Optional: python benchmark.py --rows 1000000 --runs 5 --spark
+The Polars implementation uses `scan_parquet()` so that filtering and aggregation can be optimized together before execution.
+
+### Benchmark execution time
+
+The following script includes warm-up execution, repeated measurements and correctness checks.
+
+```python
+from time import perf_counter
+from statistics import median
+
+PATH = "claims.parquet"
+RUNS = 5
+
+def benchmark(name, function, expected):
+
+    # Warm-up execution
+    actual = function()
+    assert actual == expected
+
+    timings = []
+
+    for _ in range(RUNS):
+
+        start = perf_counter()
+        result = function()
+        elapsed = perf_counter() - start
+
+        assert result == expected
+        timings.append(elapsed)
+
+    print(f"\n{name}")
+    print("Individual runs:", timings)
+    print("Median:", round(median(timings), 4), "seconds")
+    print("Minimum:", round(min(timings), 4), "seconds")
+
+
+def main():
+
+    expected = pandas_pipeline(PATH)
+
+    benchmark(
+        "Pandas",
+        lambda: pandas_pipeline(PATH),
+        expected
+    )
+
+    benchmark(
+        "Polars",
+        lambda: polars_pipeline(PATH),
+        expected
+    )
+
+    print("\nBoth implementations passed validation.")
+
+
+if __name__ == "__main__":
+    main()
 ```
+
+Execute the experiment:
+
+```bash
+python generate_data.py
+python benchmark.py
+```
+
+The benchmark compares repeated executions using the same source dataset. Cache conditions should also be considered when interpreting the results.
+
+### Investigate memory usage and execution plans
+
+Execution time alone does not explain why one implementation performs better.
+
+For Polars, inspect the optimized query plan:
+
+```python
+query = (
+    pl.scan_parquet("claims.parquet")
+    .filter(pl.col("status") == "SETTLED")
+    .group_by("region")
+    .agg(
+        pl.col("amount_cents").sum()
+    )
+)
+
+print(query.explain(optimized=True))
+```
+
+For a more complete experiment, monitor:
+
+- Peak resident memory (RSS).
+- CPU utilization.
+- Temporary disk consumption.
+- Input and output file sizes.
+- Number of execution threads.
+- Cold-cache versus warm-cache behavior.
+
+External monitoring tools such as `psutil`, operating-system process monitors or container resource statistics can help capture these measurements.
 
 ### Out-of-core join experiment
 
-Save the following as `join_trial.py` locally. Compare separate 2.1 and 2.2 environments under equivalent OS-level memory limits. Start with a small smoke test; only increase input sizes after checking RAM and available temporary disk capacity. The default input size is not proof of spilling.
+Aggregation benchmarks do not demonstrate the benefits of disk-backed joins. A separate experiment can investigate how Polars handles larger join workloads.
+
+Generate two datasets with matching integer keys:
 
 ```python
-import argparse
+import polars as pl
 from pathlib import Path
 from time import perf_counter
-import polars as pl
 
-def main():
-    p=argparse.ArgumentParser();p.add_argument('directory',type=Path);p.add_argument('--rows',type=int,default=1000000);p.add_argument('--batch',type=int,default=250000);p.add_argument('--generate',action='store_true');a=p.parse_args()
-    if min(a.rows,a.batch)<1: p.error('positive sizes required')
-    root=a.directory
-    if a.generate:
-        root.mkdir(parents=True,exist_ok=False)
-        for side in ['left','right']:
-            (root/side).mkdir()
-            for start in range(0,a.rows,a.batch):
-                ids=pl.int_range(start,min(start+a.batch,a.rows),eager=True,dtype=pl.Int64)
-                pl.DataFrame({'id':ids,side+'_value':ids % 100}).write_parquet(root/side/f'{start}.parquet')
-        print('Generated',a.rows,'rows per side');return
-    output=root/f'joined-{pl.__version__}.parquet'
-    if output.exists(): raise FileExistsError(output)
-    q=pl.scan_parquet(root/'left'/'*.parquet').join(pl.scan_parquet(root/'right'/'*.parquet'),on='id',how='inner')
-    print(q.explain());t=perf_counter();q.sink_parquet(output);print('join seconds',perf_counter()-t)
-    n,s1,s2=pl.scan_parquet(output).select(pl.len(),pl.col('left_value').sum(),pl.col('right_value').sum()).collect().row(0)
-    cycles,rem=divmod(a.rows,100); expected=cycles*4950+rem*(rem-1)//2
-    assert (n,s1,s2)==(a.rows,expected,expected);print('Verified',n,'rows, version',pl.__version__)
-if __name__=='__main__':main()
+ROOT = Path("join_data")
+
+def generate_tables(rows=1_000_000):
+
+    left = pl.DataFrame({
+        "customer_id": range(rows),
+        "claim_amount": [
+            i % 100 for i in range(rows)
+        ]
+    })
+
+    right = pl.DataFrame({
+        "customer_id": range(rows),
+        "region_code": [
+            i % 5 for i in range(rows)
+        ]
+    })
+
+    ROOT.mkdir(parents=True, exist_ok=True)
+
+    left.write_parquet(ROOT / "left.parquet")
+    right.write_parquet(ROOT / "right.parquet")
+
+    print(f"Generated {rows:,} records per table")
+
+
+def execute_join():
+
+    left = pl.scan_parquet(
+        ROOT / "left.parquet"
+    )
+
+    right = pl.scan_parquet(
+        ROOT / "right.parquet"
+    )
+
+    result = left.join(
+        right,
+        on="customer_id",
+        how="inner"
+    )
+
+    print(result.explain())
+
+    start = perf_counter()
+
+    result.sink_parquet(
+        ROOT / "joined_output.parquet"
+    )
+
+    print(
+        "Join execution time:",
+        round(perf_counter() - start, 4),
+        "seconds"
+    )
+
+    output = pl.scan_parquet(
+        ROOT / "joined_output.parquet"
+    )
+
+    count = output.select(
+        pl.len()
+    ).collect().item()
+
+    assert count == 1_000_000
+
+    print("Join validation passed:", count)
+
+
+if __name__ == "__main__":
+    generate_tables()
+    execute_join()
 ```
 
-```bash
-python join_trial.py join_data --rows 1000000 --generate
-python join_trial.py join_data --rows 1000000
-```
+To investigate out-of-core behavior, run the experiment in separate Polars 2.1 and 2.2 environments with identical input files and hardware limits.
 
-Use the same generated files and row count for both versions.
+Start with smaller datasets and gradually increase the row count while monitoring memory consumption and temporary disk usage.
 
-Run each engine under the same hardware limits, report versions and cold/warm cache conditions, and measure peak RSS and temporary disk activity externally. Spark startup is reported separately by the benchmark. The experiments are supplied for reproduction; no engine timings have been measured for this article.
+A successful join does not by itself prove that disk-backed execution occurred. Resource measurements should establish whether spilling took place and how it affected execution time.
 
+### Interpret the results
+
+The benchmark results can be summarized using the following table:
+
+| Measurement | Pandas | Polars |
+|---|---|---|
+| Median execution time | Measured value | Measured value |
+| Peak memory | Measured value | Measured value |
+| CPU utilization | Measured value | Measured value |
+| Temporary disk usage | Measured value | Measured value |
+| Output validation | Pass/Fail | Pass/Fail |
+
+For a fair comparison, both implementations should use equivalent inputs, produce identical outputs and perform the same transformations.
+
+The same methodology can subsequently be extended to Spark, allowing teams to compare local execution with distributed execution using a consistent dataset and validation strategy.
+
+The objective is not to establish a universal performance ranking. It is to understand which execution model delivers the best balance of runtime, resource consumption and operational cost for a particular workload.
 ## 7. Conclusion
 
 Polars is not a replacement for every Spark workload. Spark remains a natural choice when distributed scaling, continuous stream processing or cluster-level recovery are essential. Pandas remains useful for exploratory analysis and its ecosystem.
