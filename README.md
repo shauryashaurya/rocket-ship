@@ -1,14 +1,3 @@
-<!--
-  HOW TO ADD AN ARTICLE
-  Copy any article block below (from "<!-- No. NN -->" down to its closing </table>),
-  paste it at the top of the list (newest first), and change the number, section, title,
-  link, image, one-line summary, date and contributors. If the article has no cover
-  image, delete the <a><img></a> line under the number. If it starts a new month, add
-  a month heading above it. Then add a line at the top of The Index, and add any new
-  contributor to The Contributors table, keeping it alphabetical. Nothing else on the
-  page needs to change.
--->
-
 <div align="center">
 
 <img src="./images/rocket-ship-03.png" width="95%" style="display: block; border: 0; box-shadow: none;" alt="A ship that runs on rockets, because engineering. Image © Shaurya Agarwal, 2026"/>
