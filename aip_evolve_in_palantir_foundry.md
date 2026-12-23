@@ -1,4 +1,7 @@
 # AIP Evolve in Palantir Foundry
+
+[← Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)
+
 *Advancing Enterprise AI Through Agent-Driven Optimization*
 
 ## Collab
@@ -301,3 +304,5 @@ In short: Foundry provides the environment to build and operate enterprise AI so
 5. [Palantir — AI FDE best practices](https://www.palantir.com/docs/foundry/ai-fde/best-practices)
 
 ---
+
+**[← Back to the Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)**

@@ -1,5 +1,7 @@
 # Apache Iceberg 1.11.0: A Major Step Forward for the Open Lakehouse Ecosystem
 
+[← Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)
+
 ## Collab          
 1. [Ankita Hatibaruah](https://github.com/Ahb98), [LinkedIn](http://linkedin.com/in/ankita-hatibaruah-bb2a62218)
 2. [Prashant Jha](https://github.com/PrashantJha29), [LinkedIn](https://www.linkedin.com/in/prashantjha29/)
@@ -453,3 +455,7 @@ Apache Iceberg 1.11 represents a major advancement for the open lakehouse ecosys
 Palantir Foundry’s adoption of Iceberg positions it strongly for future lakehouse and AI-native architectures. Even if Foundry does not yet fully support every Iceberg 1.11 capability, many of the improvements align closely with Foundry’s direction toward interoperable, scalable, and enterprise-grade data platforms.
 
 As adoption of open table formats continues to grow, Iceberg is becoming a foundational technology for the future of large-scale analytics and AI systems.
+
+---
+
+**[← Back to the Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)**

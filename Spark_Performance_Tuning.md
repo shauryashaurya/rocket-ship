@@ -1,5 +1,7 @@
 # 10 Spark Anti-Patterns That Kill Performance (And How to Fix Them)
 
+[← Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)
+
 ## Contributors:
 1. [Harsh Gautam](https://github.com/harsh-gautam), [LinkedIn](https://www.linkedin.com/in/harsh-gautam27/)
 2. [Shruti Raj](https://github.com/shrutiraj25), [LinkedIn](http://linkedin.com/in/shruti-raj7)
@@ -646,3 +648,7 @@ ranked_df.unpersist()
 | 10 | Repeated sort/window calc | Compute once, sort last | Avoid redundant shuffle and recompute |
 
 Spark performance is ultimately about doing less work, moving less data, and using resources wisely. The best optimizations often come from simple choices: filter early, join intelligently, avoid unnecessary shuffles, keep data distributed, and let Catalyst and AQE do what they do best. Write Spark code with the execution plan in mind, not just the result.
+
+---
+
+**[← Back to the Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)**

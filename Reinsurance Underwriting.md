@@ -1,5 +1,7 @@
 # Reinsurance Underwriting: How Reinsurers Evaluate Risk, Allocate Capital, and Protect Global Insurance Markets
 
+[← Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)
+
 ---
 
 ## Contributors:
@@ -338,3 +340,7 @@ Organizations that master this discipline will play a critical role in strengthe
 
 7. **Munich Re – Insights and Research**  
    https://www.munichre.com/en/insights.html
+
+---
+
+**[← Back to the Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)**

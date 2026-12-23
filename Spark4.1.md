@@ -7,7 +7,9 @@ title: "More notes on the Apache Spark 4.1 release"
 
 
 # More notes on the Apache Spark 4.1 release                                     
-                                        
+
+[← Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)
+
 <img src="./images/02-02-spark-4-1-release.png" width="95%" align="center" alt="More notes on the Apache Spark 4.1 release" />      
 
 ## Collab
@@ -114,15 +116,6 @@ Spark SQL sees major usability and performance upgrades.
 #### Impact:
 More expressive SQL, better support for semi-structured data, and advanced analytical capabilities.
 
-
-
-
-
-
-    
-   
 ---
-		   
-# [Back to Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)            
 
-
+**[← Back to the Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)**

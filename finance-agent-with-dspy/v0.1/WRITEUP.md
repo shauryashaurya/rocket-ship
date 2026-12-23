@@ -1,5 +1,7 @@
 # DSPy + Yahoo Finance: Natural Language Stock Screener          
-          
+
+[← Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)
+
 ## What This Document Covers          
           
 This document explains the core concepts of DSPy, describes how they apply to the Natural Language Stock Screener (`nl_stock_screener.py`), and walks through the code section by section.          
@@ -312,3 +314,7 @@ This would automatically find few-shot examples that improve the LM's filter dec
                                     v          
                         Ranked output with reasoning          
 ```          
+
+---
+
+**[← Back to the Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)**

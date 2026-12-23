@@ -4,6 +4,9 @@ title: "The Shift from Prompt Engineering to Context Engineering"
 ---
 
 # From Prompt Engineering to Context Engineering: How AI Systems Are Evolving
+
+[← Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)
+
 Why the next leap in AI is coming not from smarter prompts alone, but from better memory, retrieval, and state-aware orchestration.
 <img src="./images/PvsC_01.png" width="95%" align="center" alt="Prompt Engineering to Context Engineering" />
 <p align="center"><em>AI-generated visual used for illustrative purposes.</em></p>
@@ -75,5 +78,5 @@ AI assistance helped improve grammar, clarity, readability, and flow. Suggestion
 Some visuals used in this article were generated with the help of AI tools for illustrative purposes.
 
 ---
-		   
-# [Back to Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)   
+
+**[← Back to the Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)**

@@ -7,7 +7,9 @@ title: "Spark Declarative Pipelines: A Palantir Foundry Perspective"
 
 
 # Spark Declarative Pipelines: A Palantir Foundry Perspective                                      
-                                        
+
+[← Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)
+
 <img src="./images/02-01-spark-declarative-pipelines.png" width="95%" align="center" alt="Spark Declarative Pipelines: A Palantir Foundry Perspective" />                                    
           
 ## Collab          
@@ -208,12 +210,7 @@ def claimsenrichedincremental(raw, enrichedout):
     enrichedout.write_dataframe(cleaned)          
           
 ```          
-          
-          
-                
-          
-    
-   
+
 ---
-		   
-# [Back to Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)            
+
+**[← Back to the Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)**

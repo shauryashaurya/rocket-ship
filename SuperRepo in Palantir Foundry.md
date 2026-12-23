@@ -5,6 +5,8 @@ title: SuperRepo in Palantir Foundry
 
 # SuperRepo in Palantir Foundry
 
+[← Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)
+
 *Last updated: October 2026*
 
 > **Scope.** This article explains what SuperRepo is, how it works, and what teams should consider before adopting it. SuperRepo is in **beta**. According to Palantir, it may not be available on every enrollment, and its functionality may change during active development. Capabilities can also vary by enrollment configuration, permissions, and licensing. Code examples come from the default SuperRepo template at the time of writing and may differ between template versions.
@@ -613,3 +615,7 @@ Foundry already integrates its capabilities at runtime. SuperRepo brings that in
 The result isn't just more code in one repository. The operational model and the software built around it now evolve together, are tested together, and ship together. SuperRepo doesn't remove the need for good Ontology design, careful validation, or architectural thinking across teams. As development speeds up, those disciplines matter more.
 
 SuperRepo is still in beta, and much of its intended scope is on Palantir's roadmap. Its direction is clear: less time moving between tools, and more time on the operational model being built.
+
+---
+
+**[← Back to the Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)**

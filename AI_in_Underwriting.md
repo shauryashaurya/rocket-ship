@@ -1,5 +1,7 @@
 # AI in Underwriting: Reshaping Risk Assessment and Decision-Making
 
+[← Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)
+
 ---
 
 ## Contributors:
@@ -118,3 +120,7 @@ The future of underwriting is unlikely to be fully manual or fully automated. It
 AI offers a genuine opportunity to improve risk assessment, increase efficiency, and enhance decision-making across the underwriting lifecycle. However, the organizations that benefit most will be those that invest not only in AI models but also in governance, transparency, and operational integration.
 
 Ultimately, the role of the underwriter is not disappearing—it is evolving. As AI takes on more of the administrative and analytical workload, underwriters will be able to focus their expertise on complex risks, judgment-based decisions, and portfolio strategy. The result is a smarter underwriting function that is faster, more consistent, and better equipped to navigate an increasingly complex risk landscape.
+
+---
+
+**[← Back to the Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)**

@@ -7,7 +7,9 @@ title: "Spark Declarative Pipelines (Spark 4.1.1)"
 
             
 # Spark Declarative Pipelines (Spark 4.1.1)                                     
-                                        
+
+[← Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)
+
 <img src="./images/02-01-spark-declarative-pipelines.png" width="95%" align="center" alt="Spark Declarative Pipelines (Spark 4.1.1)" />                                    
           
 
@@ -434,8 +436,7 @@ SELECT
   lob
 FROM STREAM cedantbclaimsst;
 ```
-    
-   
+
 ---
-		   
-# [Back to Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)            
+
+**[← Back to the Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)**

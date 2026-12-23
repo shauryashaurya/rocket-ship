@@ -5,6 +5,8 @@ title: DevSecOps in Palantir Foundry
 
 # DevSecOps in Palantir Foundry
 
+[← Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)
+
 > **Scope.** This article presents a practical DevSecOps operating model for solutions built in Palantir Foundry. Capabilities can vary by enrollment configuration, permissions, licensing, deployment architecture, and product lifecycle stage. Foundry can support an organization’s security and compliance controls, but enabling a platform feature does not by itself establish compliance with a regulation or standard.
 
 ## Executive summary
@@ -845,4 +847,4 @@ When these stages are designed together, security becomes part of how Foundry so
 
 ---
 
-# [Back to Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)
+**[← Back to the Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)**

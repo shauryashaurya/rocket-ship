@@ -7,7 +7,9 @@ title: "Slow Changing Dimensions - A Palantir Foundry Perspective"
 
 
 # Slow Changing Dimensions <br/> A **Palantir Foundry** Perspective                                     
-                                        
+
+[← Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)
+
 <img src="./images/01-slow-changing-dimensions.png" width="95%" align="center" alt="Slow Changing Dimensions A Palantir Foundry Perspective" />                                    
           
           
@@ -928,8 +930,7 @@ SELECT * FROM dim WHERE effective_end IS NOT NULL AND effective_end < effective_
 - Merge conflicts during backfill: use versioned dataset semantics and test carefully in a sandbox.
 
 ---
-    
-   
+
 ---
-		   
-# [Back to Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)            
+
+**[← Back to the Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)**

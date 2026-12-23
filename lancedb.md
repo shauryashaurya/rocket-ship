@@ -1,4 +1,7 @@
 # LanceDB: Semantic Search for AI Applications
+
+[← Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)
+
 ## Contributors
 [Anshita Garg](https://github.com/AnshitaGarg), [Linkedin](https://www.linkedin.com/in/anshita-garg-8286a5231/)
 
@@ -292,3 +295,7 @@ LanceDB provides a practical foundation for building retrieval systems where sto
 The Lance format addresses this at the storage layer through a columnar representation, versioning, efficient updates, and support for multimodal data. LanceDB builds on that foundation to provide vector search and retrieval without requiring a separate system for every type of AI data.
 
 Conclusively, it is less about replacing traditional data formats and more about providing a storage foundation suited to the access patterns and lifecycle of AI data. LanceDB extends that foundation into a practical retrieval layer, making the combination useful for applications ranging from RAG and semantic search to multimodal AI systems.
+
+---
+
+**[← Back to the Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)**

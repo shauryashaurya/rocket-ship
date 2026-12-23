@@ -5,6 +5,8 @@ title: "Polars 2.2: Beyond the In-Memory DataFrame"
 
 # Polars 2.2: Beyond the In-Memory DataFrame
 
+[← Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)
+
 ![Polars 2.2 engineering field guide](./images/Polars_Main.png)
 
 ## Collab
@@ -789,4 +791,4 @@ For teams using Spark, the useful question is which individual pipelines can mee
 
 ---
 
-[Back to Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)
+**[← Back to the Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)**

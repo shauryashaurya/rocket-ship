@@ -1,5 +1,7 @@
 # Apache Spark 4.2: The Biggest Features
 
+[← Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)
+
 ## Collab
 1. [Ankita Hatibaruah](https://github.com/Ahb98), [LinkedIn](http://linkedin.com/in/ankita-hatibaruah-bb2a62218)          
 2. [Pavithra Ananthakrishnan](https://github.com/Pavi-245), [LinkedIn](https://www.linkedin.com/in/pavithra-ananthakrishnan-552416244/)          
@@ -1024,3 +1026,7 @@ Instead of manually truncating timestamps, Spark now provides a built-in functio
 ## Conclusion
 
 Apache Spark 4.2 is one of the most significant releases in recent years, expanding Spark beyond a distributed processing engine into a platform for real-time analytics, governed data, and AI-driven applications. Features such as Metric Views, Auto CDC, standardized CDC APIs, real-time streaming enhancements, AI-native SQL, native spatial types, Arrow-enabled Python optimizations, and SQL usability improvements reduce complexity while improving performance, consistency, and developer productivity. Together, these capabilities make it easier to build scalable, reliable, and modern data pipelines, positioning Spark as a strong foundation for next-generation analytics and AI workloads.
+
+---
+
+**[← Back to the Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)**

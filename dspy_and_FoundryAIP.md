@@ -7,7 +7,9 @@ title: "Leveraging DSPy with Foundry AIP: Adaptive AI Meets Enterprise-Grade Inf
 
 
 # Leveraging DSPy with Foundry AIP: Adaptive AI Meets Enterprise-Grade Infrastructure                             
-                              
+
+[← Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)
+
 <img src="./images/05-dspy-aip-foundry.png" width="95%" align="center" alt="MLOps in Palantir Foundry" />                          
                           
                           
@@ -304,8 +306,7 @@ The stock screener is simply an illustration of what structured LLM engineering 
 - Enterprise-grade governance
 
 When DSPy and Foundry AIP are leveraged together, organizations can innovate at the frontier of AI—while maintaining the discipline, security, and resilience that enterprise environments demand.
-     
-   
+
 ---
-		   
-# [Back to Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)            
+
+**[← Back to the Rocket Ship front page](https://shauryashaurya.github.io/rocket-ship/)**
